@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b67">
+<title>Sistem Informasi Nilai PSAS | XI TKJ 2</title>
+<style>
+:root{--navy:#123b67;--blue:#1d5f9e;--pale:#edf5fc;--ink:#172b40;--muted:#64758a;--line:#dce5ef;--green:#16845b;--amber:#a86408;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:var(--ink);font-family:Inter,Segoe UI,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:24px 16px 40px}
+header{background:linear-gradient(125deg,#123b67,#1e659f);color:white;border-radius:20px;padding:25px 24px;box-shadow:0 12px 30px #123b6720}
+.eyebrow{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;opacity:.82;font-weight:700}
+h1{font-size:clamp(23px,4vw,34px);margin:8px 0 5px;line-height:1.15}
+.sub{opacity:.88;font-size:14px}
+.search-card{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:18px;box-shadow:0 8px 24px #193b5a0a}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
+.searchrow{display:flex;gap:10px}
+input{flex:1;min-width:0;border:1.5px solid #cbd8e6;border-radius:11px;padding:14px 15px;font-size:17px;outline:none;letter-spacing:.4px}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1d5f9e18}
+button{border:0;border-radius:11px;background:var(--blue);color:#fff;font-weight:700;padding:0 22px;font-size:15px;cursor:pointer}
+button:hover{background:#164c7f}
+.hint{color:var(--muted);font-size:12px;margin-top:9px}
+.message{margin-top:14px;padding:13px 15px;border-radius:11px;background:#fff7e8;color:#84520b;font-size:14px;display:none}
+.result{display:none;margin-top:18px}
+.profile{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.profile h2{margin:0 0 7px;font-size:21px}
+.meta{color:var(--muted);font-size:13px;line-height:1.7}
+.pill{background:var(--pale);color:var(--navy);padding:7px 11px;border-radius:30px;font-size:12px;font-weight:800;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.stat{background:white;border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat b{display:block;font-size:23px;color:var(--navy)}
+.stat span{font-size:12px;color:var(--muted)}
+.tablebox{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tablehead{padding:16px 18px;border-bottom:1px solid var(--line);font-weight:800}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 16px;text-align:left;border-bottom:1px solid #edf1f5;font-size:14px}
+th{background:#f7f9fc;color:#53677e;font-size:12px;text-transform:uppercase;letter-spacing:.45px}
+td:last-child,th:last-child{text-align:right}
+tr:last-child td{border-bottom:0}
+.score{font-weight:800;font-variant-numeric:tabular-nums}
+.good{color:var(--green)}.low{color:var(--amber)}.missing{color:var(--red);font-weight:800}
+.footer{text-align:center;color:#8290a0;font-size:11px;margin-top:18px;line-height:1.6}
+@media(max-width:520px){.wrap{padding:14px 11px 28px}header{padding:21px 18px;border-radius:16px}.search-card{padding:16px}.searchrow{flex-direction:column}button{padding:13px}.profile{padding:16px;display:block}.pill{display:inline-block;margin-top:10px}.stats{gap:7px}.stat{padding:11px}.stat b{font-size:20px}th,td{padding:11px 12px}}
+@media print{body{background:white}.wrap{max-width:none;padding:0}header{box-shadow:none}.search-card,button,.hint,.footer{display:none!important}.result{display:block!important}.profile,.tablebox,.stat{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="eyebrow">SMK Negeri 2 Purwodadi • Tahun Ajaran 2026/2027</div>
+ <h1>Sistem Informasi Nilai PSAS</h1>
+ <div class="sub">Kelas XI TKJ 2 · Data nilai per siswa berdasarkan NISN</div>
+</header>
+<section class="search-card">
+ <label for="nisn">Masukkan NISN siswa</label>
+ <div class="searchrow">
+  <input id="nisn" type="text" inputmode="numeric" autocomplete="off" placeholder="Ketik NISN di sini" maxlength="20">
+  <button id="searchBtn" type="button">Cari Nilai</button>
+ </div>
+ <div class="hint">Masukkan NISN sesuai data sekolah, lalu tekan Cari Nilai atau Enter.</div>
+ <div class="message" id="message" role="status"></div>
+</section>
+<section class="result" id="result" aria-live="polite">
+ <div class="profile">
+  <div><h2 id="studentName"></h2><div class="meta" id="studentMeta"></div></div>
+  <div class="pill">XI TKJ 2</div>
+ </div>
+ <div class="stats">
+  <div class="stat"><b id="avg">—</b><span>Rata-rata nilai terisi</span></div>
+  <div class="stat"><b id="filled">—</b><span>Mapel memiliki nilai</span></div>
+  <div class="stat"><b id="missing">—</b><span>Nilai belum muncul</span></div>
+ </div>
+ <div class="tablebox">
+  <div class="tablehead">Daftar Nilai Semua Mata Pelajaran</div>
+  <table>
+   <thead><tr><th style="width:48px">No.</th><th>Mata Pelajaran</th><th>Nilai</th></tr></thead>
+   <tbody id="scoreRows"></tbody>
+  </table>
+ </div>
+</section>
+<div class="footer">Sumber: NILAI PSAS ASLI 3 DESEMBER 2026.xlsx · Khusus kelas XI TKJ 2<br>Gunakan data ini untuk pemeriksaan internal sekolah.</div>
+</div>
+<script>
+const STUDENTS = [{"nisn":"95922335","nis":"2510186","name":"AHMAD FIRMAN RADITYA","gender":"L","scores":{"MAT":67.5,"PJOK":57.5,"INDO":74,"PKN":92.5,"INGG":82,"JAWA":90,"PKK":87.5,"AGM":80,"KK":85,"SEJAR":67.5,"MAPIL":72.5}},{"nisn":"99024740","nis":"2510187","name":"AICAL ANGGELA AFIS EDIZON","gender":"L","scores":{"MAT":90,"PJOK":72.5,"INDO":78,"PKN":100,"INGG":98,"JAWA":85,"PKK":85,"AGM":0,"KK":97.5,"SEJAR":87.5,"MAPIL":92.5}},{"nisn":"104870527","nis":"2510188","name":"ALVI YAUMU SYIFA","gender":"P","scores":{"MAT":90,"PJOK":82.5,"INDO":80,"PKN":100,"INGG":98,"JAWA":87.5,"PKK":92.5,"AGM":92.5,"KK":97.5,"SEJAR":87.5,"MAPIL":92.5}},{"nisn":"109242069","nis":"2510189","name":"ANNISA QOIRUL UMMAMI","gender":"P","scores":{"MAT":90,"PJOK":67.5,"INDO":84,"PKN":77.5,"INGG":96,"JAWA":70,"PKK":72.5,"AGM":77.5,"KK":75,"SEJAR":52.5,"MAPIL":62.5}},{"nisn":"81597431","nis":"2510190","name":"ANTON GOBAI","gender":"L","scores":{"MAT":77.5,"PJOK":35,"INDO":64,"PKN":52.5,"INGG":82,"JAWA":62.5,"PKK":62.5,"AGM":"-","KK":37.5,"SEJAR":2.5,"MAPIL":32.5}},{"nisn":"105746126","nis":"2510191","name":"ARMANDO PRASETYO","gender":"L","scores":{"MAT":32.5,"PJOK":57.5,"INDO":66,"PKN":87.5,"INGG":70,"JAWA":77.5,"PKK":90,"AGM":80,"KK":90,"SEJAR":47.5,"MAPIL":85}},{"nisn":"104925221","nis":"2510192","name":"AUGEA FITRI PURWANINGSIH","gender":"P","scores":{"MAT":82.5,"PJOK":37.5,"INDO":70,"PKN":90,"INGG":60,"JAWA":70,"PKK":82.5,"AGM":75,"KK":72.5,"SEJAR":47.5,"MAPIL":47.5}},{"nisn":"106035977","nis":"2510193","name":"BILLY KHARESTYA AVVANRAJJ","gender":"L","scores":{"MAT":50,"PJOK":45,"INDO":64,"PKN":85,"INGG":86,"JAWA":67.5,"PKK":90,"AGM":77.5,"KK":77.5,"SEJAR":52.5,"MAPIL":70}},{"nisn":"115081371","nis":"2510194","name":"CLARITA ANGELLIA PUTRI","gender":"P","scores":{"MAT":82.5,"PJOK":40,"INDO":86,"PKN":82.5,"INGG":90,"JAWA":75,"PKK":82.5,"AGM":82.5,"KK":57.5,"SEJAR":40,"MAPIL":45}},{"nisn":"99422345","nis":"2510195","name":"DENIS WIDI OKTAMA","gender":"L","scores":{"MAT":7.5,"PJOK":47.5,"INDO":68,"PKN":85,"INGG":64,"JAWA":80,"PKK":87.5,"AGM":87.5,"KK":80,"SEJAR":52.5,"MAPIL":72.5}},{"nisn":"93837072","nis":"2510196","name":"DEVON ARDO PRATAMA WIJAYA","gender":"L","scores":{"MAT":62.5,"PJOK":60,"INDO":76,"PKN":90,"INGG":74,"JAWA":87.5,"PKK":80,"AGM":"-","KK":87.5,"SEJAR":85,"MAPIL":80}},{"nisn":"106219323","nis":"2510197","name":"DINDA MAHARANI","gender":"P","scores":{"MAT":92.5,"PJOK":47.5,"INDO":84,"PKN":87.5,"INGG":74,"JAWA":90,"PKK":77.5,"AGM":87.5,"KK":77.5,"SEJAR":62.5,"MAPIL":60}},{"nisn":"94620904","nis":"2510198","name":"DWI RIZKY RAMADHANI","gender":"P","scores":{"MAT":77.5,"PJOK":45,"INDO":82,"PKN":95,"INGG":48,"JAWA":65,"PKK":85,"AGM":67.5,"KK":62.5,"SEJAR":72.5,"MAPIL":57.5}},{"nisn":"105704110","nis":"2510199","name":"GARNETA DWI AGUSTIN","gender":"P","scores":{"MAT":92.5,"PJOK":55,"INDO":84,"PKN":82.5,"INGG":74,"JAWA":90,"PKK":90,"AGM":77.5,"KK":65,"SEJAR":65,"MAPIL":72.5}},{"nisn":"103354620","nis":"2510200","name":"HALISTANIA TSALSYABILLA","gender":"P","scores":{"MAT":87.5,"PJOK":72.5,"INDO":80,"PKN":97.5,"INGG":92,"JAWA":82.5,"PKK":77.5,"AGM":97.5,"KK":95,"SEJAR":80,"MAPIL":40}},{"nisn":"101217046","nis":"2510201","name":"INDRA AHMAD LESMANA","gender":"L","scores":{"MAT":90,"PJOK":67.5,"INDO":84,"PKN":100,"INGG":92,"JAWA":80,"PKK":95,"AGM":90,"KK":87.5,"SEJAR":82.5,"MAPIL":90}},{"nisn":"102472578","nis":"2510202","name":"INDRI ALFIA FITRIANI","gender":"P","scores":{"MAT":90,"PJOK":70,"INDO":82,"PKN":97.5,"INGG":92,"JAWA":92.5,"PKK":97.5,"AGM":90,"KK":87.5,"SEJAR":77.5,"MAPIL":90}},{"nisn":"102777314","nis":"2510203","name":"JANITRA DASHA ARISTO","gender":"L","scores":{"MAT":90,"PJOK":72.5,"INDO":80,"PKN":97.5,"INGG":96,"JAWA":85,"PKK":80,"AGM":90,"KK":92.5,"SEJAR":85,"MAPIL":92.5}},{"nisn":"92471837","nis":"2510204","name":"JUNIOR DAVA PERTAMA","gender":"L","scores":{"MAT":82.5,"PJOK":57.5,"INDO":74,"PKN":87.5,"INGG":96,"JAWA":87.5,"PKK":95,"AGM":85,"KK":87.5,"SEJAR":82.5,"MAPIL":92.5}},{"nisn":"106636146","nis":"2510205","name":"KESHA ANGGUN ARDHANI","gender":"P","scores":{"MAT":67.5,"PJOK":37.5,"INDO":74,"PKN":80,"INGG":82,"JAWA":70,"PKK":85,"AGM":82.5,"KK":60,"SEJAR":42.5,"MAPIL":57.5}},{"nisn":"94616789","nis":"2510206","name":"KEYSHA ADILLYA PUTRI","gender":"P","scores":{"MAT":90,"PJOK":75,"INDO":82,"PKN":100,"INGG":98,"JAWA":87.5,"PKK":95,"AGM":82.5,"KK":90,"SEJAR":82.5,"MAPIL":92.5}},{"nisn":"3096802534","nis":"2510207","name":"LIVEN NINGNADA","gender":"L","scores":{"MAT":25,"PJOK":50,"INDO":42,"PKN":75,"INGG":60,"JAWA":22.5,"PKK":65,"AGM":"-","KK":40,"SEJAR":55,"MAPIL":15}},{"nisn":"105699178","nis":"2510209","name":"MUHAMMAD SIDROTUL MUNTAHA","gender":"L","scores":{"MAT":52.5,"PJOK":60,"INDO":78,"PKN":97.5,"INGG":90,"JAWA":87.5,"PKK":92.5,"AGM":90,"KK":90,"SEJAR":67.5,"MAPIL":77.5}},{"nisn":"109328013","nis":"2510210","name":"MYIESHA RACHEL NAFEEZA MAULIDA","gender":"P","scores":{"MAT":82.5,"PJOK":42.5,"INDO":84,"PKN":90,"INGG":98,"JAWA":72.5,"PKK":77.5,"AGM":87.5,"KK":95,"SEJAR":82.5,"MAPIL":90}},{"nisn":"101740403","nis":"2510211","name":"PUTRI FEBRIYANI","gender":"P","scores":{"MAT":85,"PJOK":27.5,"INDO":82,"PKN":87.5,"INGG":96,"JAWA":60,"PKK":80,"AGM":60,"KK":60,"SEJAR":47.5,"MAPIL":52.5}},{"nisn":"105131543","nis":"2510212","name":"RAKHRYAN RELIEF PHOENIX","gender":"L","scores":{"MAT":90,"PJOK":40,"INDO":60,"PKN":82.5,"INGG":84,"JAWA":72.5,"PKK":85,"AGM":85,"KK":67.5,"SEJAR":52.5,"MAPIL":62.5}},{"nisn":"106601293","nis":"2510213","name":"RATNA ANDIKA SARI","gender":"P","scores":{"MAT":85,"PJOK":77.5,"INDO":84,"PKN":97.5,"INGG":96,"JAWA":77.5,"PKK":70,"AGM":90,"KK":97.5,"SEJAR":87.5,"MAPIL":90}},{"nisn":"104843007","nis":"2510214","name":"RIDHO TAUFIQUL FATKAH","gender":"L","scores":{"MAT":90,"PJOK":80,"INDO":84,"PKN":100,"INGG":82,"JAWA":77.5,"PKK":92.5,"AGM":80,"KK":92.5,"SEJAR":85,"MAPIL":90}},{"nisn":"103124309","nis":"2510215","name":"RINI SULISTYOWATI","gender":"P","scores":{"MAT":12.5,"PJOK":35,"INDO":58,"PKN":77.5,"INGG":50,"JAWA":75,"PKK":70,"AGM":77.5,"KK":52.5,"SEJAR":42.5,"MAPIL":60}},{"nisn":"106398859","nis":"2510216","name":"SUKMA GINARIS SATRIYA","gender":"L","scores":{"MAT":75,"PJOK":55,"INDO":78,"PKN":95,"INGG":86,"JAWA":90,"PKK":95,"AGM":87.5,"KK":85,"SEJAR":67.5,"MAPIL":70}},{"nisn":"101195757","nis":"2510217","name":"TASYA ARINDRA MULIA","gender":"P","scores":{"MAT":87.5,"PJOK":32.5,"INDO":86,"PKN":100,"INGG":96,"JAWA":90,"PKK":80,"AGM":70,"KK":100,"SEJAR":85,"MAPIL":17.5}},{"nisn":"109567355","nis":"2510218","name":"VANESA PUTRI RAMADHANI","gender":"P","scores":{"MAT":85,"PJOK":47.5,"INDO":82,"PKN":100,"INGG":96,"JAWA":80,"PKK":95,"AGM":87.5,"KK":100,"SEJAR":87.5,"MAPIL":90}},{"nisn":"3102550583","nis":"2510219","name":"VANESSA NEVILLIA","gender":"P","scores":{"MAT":87.5,"PJOK":30,"INDO":86,"PKN":90,"INGG":94,"JAWA":52.5,"PKK":90,"AGM":80,"KK":42.5,"SEJAR":60,"MAPIL":87.5}},{"nisn":"105915609","nis":"2510220","name":"WIWIT INDRIYANI","gender":"P","scores":{"MAT":22.5,"PJOK":32.5,"INDO":66,"PKN":85,"INGG":42,"JAWA":72.5,"PKK":77.5,"AGM":70,"KK":52.5,"SEJAR":37.5,"MAPIL":52.5}},{"nisn":"106284296","nis":"2510221","name":"YUANITHA DIANA PUTRI","gender":"P","scores":{"MAT":77.5,"PJOK":45,"INDO":84,"PKN":97.5,"INGG":96,"JAWA":80,"PKK":62.5,"AGM":77.5,"KK":90,"SEJAR":62.5,"MAPIL":85}}];
+const SUBJECTS = ["MAT", "PJOK", "INDO", "PKN", "INGG", "JAWA", "PKK", "AGM", "KK", "SEJAR", "MAPIL"];
+const $ = id => document.getElementById(id);
+function showMessage(text){$('message').textContent=text;$('message').style.display='block';$('result').style.display='none';}
+function findStudent(){
+ const key=$('nisn').value.trim().replace(/\s/g,'');
+ if(!key){showMessage('Silakan masukkan NISN terlebih dahulu.');$('nisn').focus();return;}
+ const s=STUDENTS.find(x=>x.nisn===key);
+ if(!s){showMessage('NISN tidak ditemukan pada data kelas XI TKJ 2. Periksa kembali angka NISN.');return;}
+ $('message').style.display='none';
+ $('studentName').textContent=s.name;
+ $('studentMeta').textContent='NISN: '+s.nisn+'  •  NIS: '+(s.nis||'—')+'  •  Jenis kelamin: '+(s.gender||'—');
+ const vals=SUBJECTS.map(k=>s.scores[k]).filter(v=>typeof v==='number'&&Number.isFinite(v));
+ const miss=SUBJECTS.filter(k=>s.scores[k]===null||s.scores[k]===undefined||String(s.scores[k]).trim()==='-'||String(s.scores[k]).trim()==='');
+ $('avg').textContent=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2).replace('.',','):'—';
+ $('filled').textContent=vals.length+' / '+SUBJECTS.length;
+ $('missing').textContent=miss.length;
+ $('scoreRows').innerHTML=SUBJECTS.map((k,i)=>{
+   const v=s.scores[k]; const absent=v===null||v===undefined||String(v).trim()==='-'||String(v).trim()==='';
+   const label=absent?'Belum ada':(typeof v==='number'?String(v).replace('.',','):String(v));
+   const cls=absent?'missing':(typeof v==='number'&&v<75?'low':'good');
+   return `<tr><td>${i+1}</td><td>${escapeHtml(k)}</td><td class="score ${cls}">${label}</td></tr>`;
+ }).join('');
+ $('result').style.display='block';
+ $('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('searchBtn').addEventListener('click',findStudent);
+$('nisn').addEventListener('keydown',e=>{if(e.key==='Enter')findStudent();});
+</script>
+</body>
+</html>
